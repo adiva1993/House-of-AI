@@ -10,8 +10,15 @@ export async function GET(request: NextRequest) {
   const nextParam = searchParams.get("next") ?? "/home";
   const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/home";
 
-  if (tokenHash && type) {
-    const supabase = await createClient();
+  const code = searchParams.get("code");
+  const supabase = await createClient();
+
+  // The default Supabase email template sends a one-time code; a custom
+  // template can send a token hash instead. Accept both.
+  if (code) {
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (!error) return NextResponse.redirect(`${origin}${next}`);
+  } else if (tokenHash && type) {
     const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
     if (!error) return NextResponse.redirect(`${origin}${next}`);
   }
