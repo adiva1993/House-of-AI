@@ -1,0 +1,170 @@
+@import "tailwindcss";
+
+/* SocialBird design tokens, taken from the logo: deep navy, a sky-blue to
+   violet gradient, crisp white text and a warm coral accent for likes. */
+:root {
+  --sb-bg: #070b1a;
+  --sb-bg-2: #0c1230;
+  --sb-surface: rgba(255, 255, 255, 0.055);
+  --sb-surface-strong: rgba(255, 255, 255, 0.09);
+  --sb-border: rgba(255, 255, 255, 0.1);
+  --sb-text: #f4f6ff;
+  --sb-muted: #a3abd1;
+  --sb-sky: #6ec3ff;
+  --sb-blue: #5b8cff;
+  --sb-violet: #8b6dff;
+  --sb-coral: #ff6b81;
+  --sb-gold: #ffc861;
+}
+
+@theme inline {
+  --color-bg: var(--sb-bg);
+  --color-bg-2: var(--sb-bg-2);
+  --color-surface: var(--sb-surface);
+  --color-surface-strong: var(--sb-surface-strong);
+  --color-line: var(--sb-border);
+  --color-ink: var(--sb-text);
+  --color-muted: var(--sb-muted);
+  --color-sky: var(--sb-sky);
+  --color-brand: var(--sb-blue);
+  --color-violet: var(--sb-violet);
+  --color-coral: var(--sb-coral);
+  --color-gold: var(--sb-gold);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 1.25rem;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--sb-bg);
+  color: var(--sb-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Slowly drifting gradient glow behind everything. */
+.sb-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background:
+    radial-gradient(60rem 40rem at 10% -10%, rgba(91, 140, 255, 0.18), transparent 60%),
+    radial-gradient(50rem 40rem at 110% 10%, rgba(139, 109, 255, 0.16), transparent 60%),
+    radial-gradient(40rem 30rem at 50% 120%, rgba(110, 195, 255, 0.1), transparent 60%),
+    var(--sb-bg);
+}
+.sb-backdrop::before,
+.sb-backdrop::after {
+  content: "";
+  position: absolute;
+  width: 46rem;
+  height: 46rem;
+  border-radius: 9999px;
+  filter: blur(90px);
+  opacity: 0.22;
+  animation: sb-drift 26s ease-in-out infinite alternate;
+}
+.sb-backdrop::before {
+  background: var(--sb-blue);
+  top: -18rem;
+  left: -12rem;
+}
+.sb-backdrop::after {
+  background: var(--sb-violet);
+  bottom: -20rem;
+  right: -14rem;
+  animation-delay: -13s;
+}
+@keyframes sb-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(6rem, 4rem, 0) scale(1.15); }
+}
+
+.glass {
+  background: var(--sb-surface);
+  border: 1px solid var(--sb-border);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 10px 40px -20px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.text-gradient {
+  background: linear-gradient(90deg, var(--sb-sky), var(--sb-blue) 45%, var(--sb-violet));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bg-brand-gradient {
+  background: linear-gradient(120deg, var(--sb-sky), var(--sb-blue) 45%, var(--sb-violet));
+}
+
+.ring-story {
+  background: conic-gradient(from 210deg, var(--sb-sky), var(--sb-blue), var(--sb-violet), var(--sb-sky));
+}
+
+.shimmer {
+  background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.1) 37%, rgba(255,255,255,0.04) 63%);
+  background-size: 400% 100%;
+  animation: sb-shimmer 1.4s ease infinite;
+}
+@keyframes sb-shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+.field {
+  width: 100%;
+  border-radius: 0.875rem;
+  border: 1px solid var(--sb-border);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 0.7rem 0.95rem;
+  color: var(--sb-text);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.field::placeholder { color: rgba(163, 171, 209, 0.7); }
+.field:focus {
+  border-color: rgba(110, 160, 255, 0.7);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 0 0 4px rgba(91, 140, 255, 0.18);
+}
+select.field option { background: var(--sb-bg-2); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  padding: 0.6rem 1.15rem;
+  font-weight: 600;
+  font-size: 0.925rem;
+  transition: transform 0.15s, filter 0.15s, background 0.15s, opacity 0.15s;
+}
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-primary {
+  background: linear-gradient(120deg, var(--sb-sky), var(--sb-blue) 45%, var(--sb-violet));
+  color: white;
+  box-shadow: 0 8px 24px -10px rgba(91, 140, 255, 0.8);
+}
+.btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sb-border);
+  color: var(--sb-text);
+}
+.btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-backdrop::before,
+  .sb-backdrop::after,
+  .shimmer {
+    animation: none;
+  }
+}
