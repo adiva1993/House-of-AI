@@ -3,19 +3,21 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
-import { Bell, Home, LogOut, Settings, UserRound, Users } from "lucide-react";
+import { Bell, Home, LogOut, MessageCircle, Settings, UserRound, Users } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { Avatar } from "@/components/avatar";
 import { signOut } from "@/app/actions/auth";
 import { displayName } from "@/lib/media";
+import { useUnreadMessages } from "@/components/unread-messages";
 import type { Profile } from "@/lib/types";
 
 type NavProps = { me: Profile; unread: number; requests?: number };
 
-function items(me: Profile, unread: number, requests = 0, pathname = "") {
+function items(me: Profile, unread: number, requests = 0, pathname = "", messages = 0) {
   if (pathname.startsWith("/notifications")) unread = 0;
   return [
     { href: "/home", label: "Home", icon: Home, badge: 0 },
+    { href: "/messages", label: "Messages", icon: MessageCircle, badge: messages },
     { href: "/friends", label: "Friends", icon: Users, badge: requests },
     { href: "/notifications", label: "Notifications", icon: Bell, badge: unread },
     { href: `/u/${me.username}`, label: "Profile", icon: UserRound, badge: 0 },
@@ -38,13 +40,14 @@ function Badge({ count }: { count: number }) {
 
 export function SideNav({ me, unread, requests }: NavProps) {
   const pathname = usePathname();
+  const messages = useUnreadMessages();
   return (
     <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col py-5 lg:flex">
       <div className="px-3 pb-6">
         <Logo href="/home" />
       </div>
       <nav className="flex flex-col gap-1">
-        {items(me, unread, requests, pathname).map((item) => {
+        {items(me, unread, requests, pathname, messages).map((item) => {
           const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
           return (
             <Link
@@ -86,7 +89,8 @@ export function SideNav({ me, unread, requests }: NavProps) {
 
 export function MobileTabBar({ me, unread }: NavProps) {
   const pathname = usePathname();
-  const tabs = items(me, unread, 0, pathname).filter((i) => i.href !== "/settings");
+  const messages = useUnreadMessages();
+  const tabs = items(me, unread, 0, pathname, messages).filter((i) => i.href !== "/settings");
   return (
     <nav className="glass fixed inset-x-3 bottom-3 z-40 flex justify-around rounded-3xl px-2 py-2 lg:hidden">
       {tabs.map((item) => {

@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { FeedPost, Post, PostMedia, ProfileCard, ReactionKind } from "@/lib/types";
+import { attachmentLabel, type InboxItem } from "@/lib/chat";
 
 const CARD = "id, username, display_name, avatar_url";
 
@@ -240,4 +241,32 @@ export async function getSuggestions(userId: string): Promise<ProfileCard[]> {
     .order("created_at", { ascending: false })
     .limit(20);
   return (data ?? []).filter((p) => !exclude.has(p.id)).slice(0, 5);
+}
+
+/** The signed-in user's chats, newest first. */
+export async function getInbox(viewerId: string): Promise<InboxItem[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("my_conversations");
+  const rows = data ?? [];
+  if (rows.length === 0) return [];
+  const { data: people } = await supabase
+    .from("profiles")
+    .select(CARD)
+    .in("id", [...new Set(rows.map((r) => r.peer_id))]);
+  const byId = new Map((people ?? []).map((p) => [p.id, p]));
+  return rows.map((r) => ({
+    conversationId: r.conversation_id,
+    // Blocked people's profiles are hidden by the database.
+    peer: byId.get(r.peer_id) ?? { id: r.peer_id, username: null, display_name: "SocialBird user", avatar_url: null },
+    lastMessageAt: r.last_message_at,
+    preview: r.last_body?.trim() || attachmentLabel(r.last_attachment_kind, r.last_attachment_count),
+    lastFromMe: r.last_sender_id === viewerId,
+    unread: r.unread_count,
+  }));
+}
+
+export async function getUnreadMessageCount() {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("unread_message_count");
+  return data ?? 0;
 }

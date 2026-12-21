@@ -137,6 +137,8 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         </label>
         <PrivacySelect label="Who can leave scraps" name="whoCanScrap" value={profile.who_can_scrap}
           options={[{ value: "everyone", label: "Everyone" }, { value: "friends", label: "Friends" }, { value: "nobody", label: "Nobody" }]} />
+        <PrivacySelect label="Who can message you" name="whoCanMessage" value={profile.who_can_message}
+          options={[{ value: "everyone", label: "Everyone" }, { value: "friends", label: "Friends" }, { value: "nobody", label: "Nobody" }]} />
         <PrivacySelect label="Who sees your birthday" name="birthdayPrivacy" value={privacy.birthday ?? "friends"} options={PRIVACY} />
         <PrivacySelect label="Who sees your city" name="cityPrivacy" value={privacy.city ?? "everyone"} options={PRIVACY} />
         <PrivacySelect label="Who sees your relationship status" name="relationshipPrivacy" value={privacy.relationship_status ?? "friends"} options={PRIVACY} />

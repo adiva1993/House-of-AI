@@ -24,6 +24,7 @@ const profileSchema = z.object({
   coverPath: z.string().max(300).or(z.literal("")),
   isPrivate: z.boolean(),
   whoCanScrap: z.enum(["everyone", "friends", "nobody"]),
+  whoCanMessage: z.enum(["everyone", "friends", "nobody"]),
   birthdayPrivacy: privacyLevel,
   cityPrivacy: privacyLevel,
   relationshipPrivacy: privacyLevel,
@@ -43,6 +44,7 @@ export async function updateProfile(_: FormState, formData: FormData): Promise<F
     coverPath: formData.get("coverPath") ?? "",
     isPrivate: formData.get("isPrivate") === "on",
     whoCanScrap: formData.get("whoCanScrap") ?? "friends",
+    whoCanMessage: formData.get("whoCanMessage") ?? "everyone",
     birthdayPrivacy: formData.get("birthdayPrivacy") ?? "friends",
     cityPrivacy: formData.get("cityPrivacy") ?? "everyone",
     relationshipPrivacy: formData.get("relationshipPrivacy") ?? "friends",
@@ -81,6 +83,7 @@ export async function updateProfile(_: FormState, formData: FormData): Promise<F
     birthday: p.birthday || null,
     is_private: p.isPrivate,
     who_can_scrap: p.whoCanScrap,
+    who_can_message: p.whoCanMessage,
     field_privacy: {
       birthday: p.birthdayPrivacy,
       city: p.cityPrivacy,
