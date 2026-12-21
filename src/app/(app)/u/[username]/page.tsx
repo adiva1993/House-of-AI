@@ -9,6 +9,7 @@ import { Avatar } from "@/components/avatar";
 import { PostCard } from "@/components/post-card";
 import { FriendButton } from "@/components/friend-button";
 import { ProfileMenu } from "@/components/profile-menu";
+import { MessageButton } from "@/components/message-button";
 import { Scrapbook, type ScrapWithAuthor } from "@/components/scrapbook";
 import { FadeIn } from "@/components/fade-in";
 import { RELATIONSHIP_OPTIONS } from "@/lib/constants";
@@ -84,7 +85,11 @@ export default async function ProfilePage({ params, searchParams }: Props) {
               {isMe ? (
                 <Link href="/settings" className="btn btn-ghost">Edit profile</Link>
               ) : relationship?.blockedByMe ? null : (
-                <FriendButton otherId={profile.id} initial={relationship!.friendship} />
+                <>
+                  {(profile.who_can_message === "everyone" ||
+                    (profile.who_can_message === "friends" && isFriend)) && <MessageButton otherId={profile.id} />}
+                  <FriendButton otherId={profile.id} initial={relationship!.friendship} />
+                </>
               )}
               {!isMe && relationship && (
                 <ProfileMenu
